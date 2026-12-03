@@ -6,7 +6,7 @@ homepage: https://github.com/Predidit/canvas_danmaku
 publish_to: "none"
 
 environment:
-  sdk: ">=3.14.0"
+  sdk: ">=3.13.0"
 
 dependencies:
   flutter:

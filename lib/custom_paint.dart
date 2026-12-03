@@ -66,6 +66,9 @@ class _RenderCustomPaint extends RenderCustomPaint {
   }
 
   @override
+  bool hitTest(_, {required Offset position}) => false;
+
+  @override
   bool hitTestChildren(_, {required Offset position}) => false;
 
   @override
