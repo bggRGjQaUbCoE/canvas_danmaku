@@ -223,7 +223,8 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
         _ticker.start();
       }
     } else {
-      if (content.selfSend) {
+      if (content.selfSend &&
+          (content.type == DanmakuItemType.scroll || scroll)) {
         _scrollDanmakuItems[0].add(getItem());
         added = true;
       } else if ((content.type == DanmakuItemType.scroll || scroll) &&
