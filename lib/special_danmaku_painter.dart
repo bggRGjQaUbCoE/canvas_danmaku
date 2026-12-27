@@ -112,27 +112,9 @@ final class SpecialDanmakuPainter extends BaseDanmakuPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final ui.PictureRecorder? pictureRecorder;
-    final Canvas pictureCanvas;
-    final length = danmakuItems.length;
-
-    if (length > batchThreshold) {
-      pictureRecorder = ui.PictureRecorder();
-      pictureCanvas = Canvas(pictureRecorder);
-    } else {
-      pictureRecorder = null;
-      pictureCanvas = canvas;
-    }
     for (var i in danmakuItems) {
       if (i.expired) continue;
-
-      paintDanmaku(pictureCanvas, size, i);
-    }
-
-    if (pictureRecorder != null) {
-      final ui.Picture picture = pictureRecorder.endRecording();
-      canvas.drawPicture(picture);
-      picture.dispose();
+      paintDanmaku(canvas, size, i);
     }
   }
 }

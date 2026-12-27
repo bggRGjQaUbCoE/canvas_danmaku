@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:canvas_danmaku/danmaku_sprite_cache.dart';
 import 'package:canvas_danmaku/models/danmaku_content_item.dart';
 import 'package:canvas_danmaku/utils/utils.dart';
 
@@ -22,6 +23,9 @@ class DanmakuItem<T> {
   /// 弹幕布局缓存
   ui.Image? image;
 
+  /// Cached/shared rasterized text for normal danmaku.
+  DanmakuSprite? sprite;
+
   bool expired = false;
 
   bool suspend = false;
@@ -35,7 +39,13 @@ class DanmakuItem<T> {
   }
 
   void dispose() {
-    image?.dispose();
+    final shared = sprite;
+    if (shared != null) {
+      sprite = null;
+      shared.release();
+    } else {
+      image?.dispose();
+    }
     image = null;
   }
 
@@ -45,6 +55,7 @@ class DanmakuItem<T> {
     required this.width,
     this.xPosition = 0,
     this.image,
+    this.sprite,
     this.drawTick,
   });
 

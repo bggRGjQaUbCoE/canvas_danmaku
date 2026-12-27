@@ -24,17 +24,6 @@ final class ScrollDanmakuPainter extends BaseDanmakuPainter {
 
   @override
   void paint(ui.Canvas canvas, ui.Size size) {
-    final ui.PictureRecorder? pictureRecorder;
-    final Canvas pictureCanvas;
-
-    if (length > batchThreshold) {
-      pictureRecorder = ui.PictureRecorder();
-      pictureCanvas = Canvas(pictureRecorder);
-    } else {
-      pictureRecorder = null;
-      pictureCanvas = canvas;
-    }
-
     DanmakuItem? suspend;
     int suspendIndex = 0;
     for (int index = 0; index < danmakuItems.length; index++) {
@@ -47,18 +36,12 @@ final class ScrollDanmakuPainter extends BaseDanmakuPainter {
           continue;
         }
 
-        paintDanmaku(pictureCanvas, size, i, index * trackHeight);
+        paintDanmaku(canvas, size, i, index * trackHeight);
       }
     }
 
     if (suspend case final suspend?) {
-      paintDanmaku(pictureCanvas, size, suspend, suspendIndex * trackHeight);
-    }
-
-    if (pictureRecorder != null) {
-      final ui.Picture picture = pictureRecorder.endRecording();
-      canvas.drawPicture(picture);
-      picture.dispose();
+      paintDanmaku(canvas, size, suspend, suspendIndex * trackHeight);
     }
   }
 
