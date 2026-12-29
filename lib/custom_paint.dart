@@ -14,9 +14,11 @@ class _CustomPaint extends CustomPaint {
     super.willChange,
     super.child,
     required this.layoutCallback,
+    required this.fullHeight,
   });
 
   final _LayoutCallback layoutCallback;
+  final double fullHeight;
 
   @override
   RenderCustomPaint createRenderObject(BuildContext context) {
@@ -27,7 +29,19 @@ class _CustomPaint extends CustomPaint {
       isComplex: isComplex,
       willChange: willChange,
       layoutCallback: layoutCallback,
+      fullHeight: fullHeight,
     );
+  }
+
+  @override
+  void updateRenderObject(BuildContext context, RenderCustomPaint renderObject) {
+    super.updateRenderObject(context, renderObject);
+    final paint = renderObject as _RenderCustomPaint;
+    paint.layoutCallback = layoutCallback;
+    if (paint.fullHeight != fullHeight) {
+      paint.fullHeight = fullHeight;
+      paint.markNeedsLayout();
+    }
   }
 }
 
@@ -39,24 +53,18 @@ class _RenderCustomPaint extends RenderCustomPaint {
     super.isComplex,
     super.willChange,
     super.child,
-    required this._layoutCallback,
+    required this.layoutCallback,
+    required this.fullHeight,
   });
 
-  final _LayoutCallback _layoutCallback;
+  _LayoutCallback layoutCallback;
+  double fullHeight;
 
   @override
   void performLayout() {
     final constraints = this.constraints;
     final biggest = constraints.biggest;
-    if (constraints is VideoBoxConstraints) {
-      final videoSize = Size(
-        constraints.maxWidth,
-        constraints.videoHeight,
-      );
-      _layoutCallback(videoSize);
-    } else {
-      _layoutCallback(biggest);
-    }
+    layoutCallback(Size(biggest.width, fullHeight));
     size = biggest;
   }
 
