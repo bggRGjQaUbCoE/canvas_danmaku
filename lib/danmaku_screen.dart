@@ -71,11 +71,16 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
   late final Ticker _ticker;
   late final ValueNotifier<int> _notifier;
   late int _lastTick = 0;
-  int _lastEmitTickerUs = -1;
+  int _nextEmitTickerUs = -1;
   int _lastSweepTick = 0;
 
-  /// 60fps target; on a 120Hz display every other vsync is emitted.
-  static const int _minFrameIntervalUs = 16000;
+  /// 60fps target, scheduled with a phase accumulator against the display's
+  /// vsync so 75/90/144/165Hz panels still average ~60fps instead of dropping
+  /// to 37.5/45/48/55fps with a fixed minimum interval.
+  static const int _frameIntervalUs = 16667;
+
+  /// Absorbs sub-frame timestamps jitter on 60Hz vsync (e.g. 16666us).
+  static const int _frameToleranceUs = 500;
 
   /// 运行状态
   bool _running = true;
@@ -138,7 +143,7 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
 
   void _startTicker() {
     if (_running && !_isEmpty && !_ticker.isActive) {
-      _lastEmitTickerUs = -1;
+      _nextEmitTickerUs = -1;
       _lastSweepTick = _notifier.value;
       _ticker.start();
     }
@@ -148,16 +153,24 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
     if (_ticker.isActive) {
       _ticker.stop();
     }
-    _lastEmitTickerUs = -1;
+    _nextEmitTickerUs = -1;
   }
 
   void _tick(Duration elapsed) {
     final elapsedUs = elapsed.inMicroseconds;
-    final lastEmit = _lastEmitTickerUs;
-    if (lastEmit >= 0 && elapsedUs - lastEmit < _minFrameIntervalUs) {
+    final nextEmit = _nextEmitTickerUs;
+    if (nextEmit < 0) {
+      _nextEmitTickerUs = elapsedUs + _frameIntervalUs;
+    } else if (elapsedUs + _frameToleranceUs < nextEmit) {
       return;
+    } else {
+      var next = nextEmit + _frameIntervalUs;
+      if (next <= elapsedUs - _frameIntervalUs) {
+        // Long stall: resync instead of emitting a catch-up burst.
+        next = elapsedUs + _frameIntervalUs;
+      }
+      _nextEmitTickerUs = next;
     }
-    _lastEmitTickerUs = elapsedUs;
     final tick = elapsedUs ~/ 1000 + _lastTick;
     _notifier.value = tick;
     if (tick - _lastSweepTick >= 200) {

@@ -37,9 +37,11 @@ class _CustomPaint extends CustomPaint {
   void updateRenderObject(BuildContext context, RenderCustomPaint renderObject) {
     super.updateRenderObject(context, renderObject);
     final paint = renderObject as _RenderCustomPaint;
-    paint
-      ..layoutCallback = layoutCallback
-      ..fullHeight = fullHeight;
+    paint.layoutCallback = layoutCallback;
+    if (paint.fullHeight != fullHeight) {
+      paint.fullHeight = fullHeight;
+      paint.markNeedsLayout();
+    }
   }
 }
 
